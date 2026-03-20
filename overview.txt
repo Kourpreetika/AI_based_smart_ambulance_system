@@ -1,0 +1,64 @@
+1.Features: 
+What your system has: 
+● Ambulance tracking (location) 
+● Traffic signal control (simulation) 
+● Route optimization (fastest path) 
+● Admin dashboard 
+so will be working on three features and admin dashboard will show full details of these three 
+features. 
+
+Applications used: 
+● VS Code 
+● Node.js 
+● Git  
+● Browser (Chrome) 
+1. Google Maps API / OpenStreetMap 
+Learn: 
+● How to show map 
+● How to get location (latitude, longitude )
+2.Simulate ambulance movement 
+Do this: 
+● Create a moving marker on map. 
+● Update location every 2–3 seconds. 
+How: 
+● Use random coordinates OR predefined path 
+(You DON'T need real signals — simulate them) 
+Create: 
+● 3–4 intersections on map 
+● Each has signal: RED / GREEN 
+Logic: 
+If ambulance near signal (< X meters) 
+→ turn that signal GREEN 
+→ others RED 
+3.Distance Calculation Logic: 
+Distance between ambulance & signal 
+Use formula: 
+Haversine formula OR Maps API. 
+Simple logic: 
+if distance < 200 meters: 
+change signal 
+4.Use: 
+Google Maps Directions API 
+It will give: 
+● Fastest route 
+● ETA 
+TIP 1:Make your project look intelligent 
+● Traffic Prediction (Simple AI) 
+You don’t need deep AI — keep it simple 
+Use: 
+Past data (fake data works) 
+Example: 
+if time == peak hours: 
+traffic = high 
+else: 
+traffic = low 
+● Frontend: HTML + CSS + JS 
+● Backend: Node.js (Express) 
+● Map: Google Maps API 
+HOW OUR FINAL PROJECT WILL WORK: 
+● Ambulance starts moving 
+● System tracks its location 
+● When near signal: 
+● → Signal turns GREEN automatically 
+● System finds fastest route 
+● Dashboard shows everything live
