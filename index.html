@@ -1,24 +1,58 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Ambulance Tracker</title>
-  <style>
-    #map {
-      height: 100vh;
-      width: 100%;
-    }
-  </style>
+  <title>Smart Ambulance System</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- ✅ External CSS -->
+  <link rel="stylesheet" href="style.css">
+
 </head>
+
 <body>
 
-<h2>🚑 Ambulance Tracking System</h2>
+<!-- 🔷 HEADER -->
+<div class="header">
+  🚑 Smart Ambulance System 
+  <span class="live">● LIVE</span>
+</div>
 
+<!-- 📊 DASHBOARD -->
+<div id="dashboard">
+
+  <div class="card">
+    <h4>🚑 Ambulance</h4>
+    <div id="ambulanceData" class="value">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h4>🚦 Traffic</h4>
+    <div id="trafficData" class="value"></div>
+  </div>
+
+  <div class="card">
+    <h4>⏱ ETA</h4>
+    <div id="etaData" class="value"></div>
+  </div>
+
+  <div class="card">
+    <h4>🚥 Signals</h4>
+    <ul id="signalList"></ul>
+  </div>
+
+</div>
+
+<!-- 🗺️ MAP -->
 <div id="map"></div>
 
-<!-- Google Maps API -->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC6eJazbErDTf2tlbsriY-Qe86hd0h7tt8"></script>></script>
-
+<!-- JS -->
 <script src="script.js"></script>
+
+<!-- Google Maps -->
+<script async defer
+src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAHVJzgRJ8mDB2rs_pxuNMWknth2bEMb0c&callback=initMap">
+</script>
 
 </body>
 </html>

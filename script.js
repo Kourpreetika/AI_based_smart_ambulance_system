@@ -1,10 +1,8 @@
 let map;
 let ambulance;
 
-let signals = [
-  { lat: 12.972, lng: 77.595, status: "RED" },
-  { lat: 12.973, lng: 77.596, status: "RED" }
-];
+// Backend URL
+const BASE_URL = "http://localhost:5000";
 
 // 🚀 INIT MAP
 function initMap() {
@@ -16,24 +14,17 @@ function initMap() {
     
   });
 
+  // 🚑 Ambulance Marker
   ambulance = new google.maps.Marker({
     position: start,
     map: map,
     icon: "https://maps.google.com/mapfiles/kml/shapes/hospitals.png"
   });
 
-  // 🚦 Signals
-  signals.forEach(signal => {
-    const marker = new google.maps.Marker({
-      position: { lat: signal.lat, lng: signal.lng },
-      map: map,
-      icon: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
-    });
+  // 🚦 Signal Markers (initial dummy, will update from backend)
+  window.signalMarkers = {};
 
-    signal.marker = marker;
-  });
-
-  // 🛣️ Route
+  // 🛣️ Route (static for now)
   const directionsService = new google.maps.DirectionsService();
   const directionsRenderer = new google.maps.DirectionsRenderer();
   directionsRenderer.setMap(map);
@@ -51,120 +42,77 @@ function initMap() {
     }
   );
 
-  // 🔁 Real-time updates
-  setInterval(getLocationFromBackend, 2000);
-  setInterval(getDashboardData, 2000); // ✅ Dashboard updates
+  // 🔁 Fetch data every 2 sec
+  setInterval(getDashboardData, 2000);
 }
 
-
-// 🌐 GET LOCATION FROM BACKEND
-function getLocationFromBackend() {
-  fetch("http://localhost:5000/location")
-    .then(res => res.json())
-    .then(data => {
-      ambulance.setPosition(data);
-      map.panTo(data);
-
-      console.log("Traffic:", getTraffic());
-
-      updateSignals();
-    })
-    .catch(err => console.error("Location error:", err));
-}
-
-
-// 📊 DASHBOARD DATA
+// 📊 GET EVERYTHING FROM BACKEND (Single Source of Truth)
 function getDashboardData() {
-  fetch("http://localhost:5000/status")
+  fetch(`${BASE_URL}/status`)
     .then(res => res.json())
     .then(data => {
 
+      if (!data) return;
+
+      // 🚑 Update ambulance position
+      const position = {
+        lat: data.ambulance.lat,
+        lng: data.ambulance.lng
+      };
+
+      ambulance.setPosition(position);
+      map.panTo(position);
+
+      // 📊 Dashboard UI
       document.getElementById("ambulanceData").innerText =
-        `Ambulance: (${data.ambulance.lat.toFixed(4)}, ${data.ambulance.lng.toFixed(4)})`;
+        `🚑 Ambulance: (${position.lat.toFixed(4)}, ${position.lng.toFixed(4)})`;
 
       document.getElementById("trafficData").innerText =
-        `Traffic: ${data.traffic}`;
+        `🚦 Traffic: ${data.traffic}`;
 
       document.getElementById("etaData").innerText =
-        `ETA: ${data.eta}`;
+        `⏱ ETA: ${data.eta}`;
 
+      // 🚦 Signals UI + Map Markers
       const list = document.getElementById("signalList");
       list.innerHTML = "";
 
       data.signals.forEach(signal => {
+        // 📝 List UI
         const li = document.createElement("li");
-
-        // 🔥 Color indication
         li.innerText = `Signal ${signal.id}: ${signal.status}`;
         li.style.color = signal.status === "GREEN" ? "green" : "red";
-
         list.appendChild(li);
+
+        // 📍 Marker Handling
+        if (!window.signalMarkers[signal.id]) {
+          // create marker if not exists
+          const marker = new google.maps.Marker({
+            position: signal.id === 1
+              ? { lat: 12.972, lng: 77.595 }
+              : { lat: 12.973, lng: 77.596 },
+            map: map,
+          });
+
+          window.signalMarkers[signal.id] = marker;
+        }
+
+        // 🎨 Update marker color
+        const icon = signal.status === "GREEN"
+          ? "http://maps.google.com/mapfiles/ms/icons/green-dot.png"
+          : "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
+
+        window.signalMarkers[signal.id].setIcon(icon);
       });
+
     })
-    .catch(err => console.error("Dashboard error:", err));
+    .catch(err => {
+      console.error("Error:", err);
+
+      document.getElementById("ambulanceData").innerText =
+        "⚠️ Server not responding";
+    });
 }
-
-
-// 📏 HAVERSINE DISTANCE
-function getDistance(lat1, lng1, lat2, lng2) {
-  const R = 6371;
-
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) *
-    Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng / 2) ** 2;
-
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-
-// 🚦 UPDATE SIGNALS
-function updateSignals() {
-  const ambPos = ambulance.getPosition();
-
-  let closestSignal = null;
-  let minDistance = Infinity;
-
-  signals.forEach(signal => {
-    const distance = getDistance(
-      ambPos.lat(),
-      ambPos.lng(),
-      signal.lat,
-      signal.lng
-    );
-
-    if (distance < minDistance) {
-      minDistance = distance;
-      closestSignal = signal;
-    }
-  });
-
-  signals.forEach(signal => {
-    if (signal === closestSignal && minDistance < 0.2) {
-      signal.marker.setIcon("http://maps.google.com/mapfiles/ms/icons/green-dot.png");
-      signal.status = "GREEN";
-    } else {
-      signal.marker.setIcon("http://maps.google.com/mapfiles/ms/icons/red-dot.png");
-      signal.status = "RED";
-    }
-  });
-}
-
-
-// 🚦 SIMPLE TRAFFIC AI
-function getTraffic() {
-  const hour = new Date().getHours();
-
-  if (hour >= 8 && hour <= 11) return "HIGH";
-  if (hour >= 17 && hour <= 20) return "HIGH";
-
-  return "LOW";
-}
-
 
 // 🚀 START
 window.onload = initMap;
